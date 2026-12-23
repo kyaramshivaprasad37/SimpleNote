@@ -1,7 +1,8 @@
-from fastapi import FastAPI, status
-from app.schemas.note import NoteCreate, NoteOut
+from fastapi import FastAPI, status, Query
+from app.schemas.note import NoteCreate, NoteOut, NoteFilterParams
 from uuid import uuid4
 from datetime import datetime, timezone
+from typing import Annotated
 
 app = FastAPI(title="SimpleNote API")
 
@@ -19,3 +20,30 @@ def create_notes(note_in : NoteCreate):
     temp_dict.update(note_in.model_dump())
     notes.append(temp_dict)
     return temp_dict
+
+@app.get("/notes", response_model = list[NoteOut])
+def get_notes(note_filter : Annotated[NoteFilterParams, Query()]):
+    result = notes
+
+    new_list = []
+    if note_filter.q is not None:
+        for note in result:
+            if  note_filter.q.lower() in note["title"].lower() or note_filter.q.lower() in note["body"].lower():
+                new_list.append(note)
+        result = new_list
+
+    new_list = []
+    if note_filter.tag is not None:
+        for note in result:
+            if note_filter.tag in note["tags"]:
+                    new_list.append(note)
+        result = new_list
+
+    new_list = []
+    if note_filter.todo_state is not None:
+        for note in result:
+            if note_filter.todo_state == note["todo_state"]:
+                new_list.append(note)
+        result = new_list
+
+    return result[note_filter.offset : note_filter.offset + note_filter.limit]

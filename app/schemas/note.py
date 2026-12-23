@@ -16,3 +16,12 @@ class NoteOut(BaseModel):
     tags : set[str] = Field(default_factory = set)
     todo_state : Literal["TODO", "DONE"] | None = None
     created_at : datetime
+
+class NoteFilterParams(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    todo_state : Literal["TODO", "DONE"] | None = None
+    tag : str | None = None
+    q : str | None = None
+    limit : int = Field(default = 20, ge = 1, le = 100)
+    offset : int = Field(default = 0, ge = 0)
