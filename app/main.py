@@ -1,4 +1,4 @@
-from fastapi import FastAPI, status, Query
+from fastapi import FastAPI, status, Query, Body
 from app.schemas.note import NoteCreate, NoteOut, NoteFilterParams
 from uuid import uuid4
 from datetime import datetime, timezone
@@ -13,7 +13,40 @@ def health():
     return {"status":"ok"}
 
 @app.post("/notes", response_model=NoteOut, status_code=status.HTTP_201_CREATED)
-def create_notes(note_in : NoteCreate):
+def create_notes(note_in : Annotated[NoteCreate, Body(
+        openapi_examples = {
+            "journal DONE" : {
+                "summary" : "journal DONE",
+                "description" : "this is normal journal TODO",
+                "value" : {
+                    "title" : "journal",
+                    "body" : "this is journal",
+                    "tags" : ["J", "life"],
+                    "todo_state" : "DONE"
+                }
+            },
+            "task TODO" : {
+                "summary" : "task TODO",
+                "description" : "this is normal task TODO",
+                "value" : {
+                    "title" : "task",
+                    "body" : "this is task",
+                    "tags" : ["J", "task"],
+                    "todo_state" : "TODO"
+                }
+            },
+            "invalid entry" : {
+                "summary" : "invalid entry",
+                "description" : "invalid entry",
+                "value" : {
+                    "title" : "something",
+                    "body" : "",
+                    "tags" : [],
+                    "todo_state" : ""
+                }
+            }
+        }
+)]):
     temp_dict = {"id":uuid4(),
                 "created_at" : datetime.now(timezone.utc),
                 "internal_audit_log" : "created-via-api"}
