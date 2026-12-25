@@ -25,3 +25,9 @@ class NoteFilterParams(BaseModel):
     q : str | None = None
     limit : int = Field(default = 20, ge = 1, le = 100)
     offset : int = Field(default = 0, ge = 0)
+
+class NoteUpdate(BaseModel):
+    title : str = Field(default = None, min_length = 1, max_length = 120)
+    body : str | None
+    tags : set[str] | None
+    todo_state : Literal["TODO", "DONE"] | None = None

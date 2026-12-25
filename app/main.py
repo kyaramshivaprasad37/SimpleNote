@@ -1,6 +1,6 @@
-from fastapi import FastAPI, status, Query, Body
-from app.schemas.note import NoteCreate, NoteOut, NoteFilterParams
-from uuid import uuid4
+from fastapi import FastAPI, status, Query, Body, HTTPException
+from app.schemas.note import NoteCreate, NoteOut, NoteFilterParams, NoteUpdate
+from uuid import uuid4, UUID
 from datetime import datetime, timezone
 from typing import Annotated
 
@@ -80,3 +80,31 @@ def get_notes(note_filter : Annotated[NoteFilterParams, Query()]):
         result = new_list
 
     return result[note_filter.offset : note_filter.offset + note_filter.limit]
+
+def find_note(note_id : UUID):
+    for note in notes:
+        if note["id"] == note_id:
+            return note
+
+    raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "Note not found!")
+
+@app.get("/notes/{note_id}", response_model = NoteOut)
+def get_note(note_id : UUID):
+    note = find_note(note_id)
+    if note is not None:
+        return note
+
+@app.patch("/notes/{note_id}", response_model = NoteOut)
+def patch_note(note_id : UUID,
+               note_in : NoteUpdate):
+
+    note = find_note(note_id)
+
+    new_note =  note_in.model_dump(exclude_unset=True)
+    note.update(new_note)
+    return note
+
+@app.delete("/notes/{note_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_note(note_id : UUID):
+    note = find_note(note_id)
+    notes.remove(note)
