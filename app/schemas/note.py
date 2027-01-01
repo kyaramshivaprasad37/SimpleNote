@@ -10,6 +10,7 @@ class NoteCreate(BaseModel):
     todo_state : Literal["TODO", "DONE"] | None = None
 
 class NoteOut(BaseModel):
+    model_config = {"from_attributes" : True}
     id : UUID
     title : str
     body : str = ""
@@ -28,6 +29,6 @@ class NoteFilterParams(BaseModel):
 
 class NoteUpdate(BaseModel):
     title : str = Field(default = None, min_length = 1, max_length = 120)
-    body : str | None
-    tags : set[str] | None
+    body : str = None
+    tags : set[str] = None
     todo_state : Literal["TODO", "DONE"] | None = None
